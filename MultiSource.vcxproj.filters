@@ -43,6 +43,9 @@
     <ClCompile Include="src\core\AreaManager.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\widgets\BlockInspector.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\widgets\MultiSourceTextWidget.h">
@@ -65,9 +68,15 @@
     <QtMoc Include="src\core\AreaManager.h">
       <Filter>Header Files</Filter>
     </QtMoc>
+    <QtMoc Include="src\widgets\BlockInspector.h">
+      <Filter>Header Files</Filter>
+    </QtMoc>
   </ItemGroup>
   <ItemGroup>
     <None Include="doc\readme.md">
+      <Filter>doc</Filter>
+    </None>
+    <None Include="blocks_frames.md">
       <Filter>doc</Filter>
     </None>
   </ItemGroup>

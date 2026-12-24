@@ -146,56 +146,82 @@ QTextSectionItem* AreaManager::addSection(const QString& text)
 
 QTextSectionItem* AreaManager::insertSection(int index, const QString& text)
 {
-    if (!m_document)
-        return nullptr;
+	if (!m_document)
+		return nullptr;
 
-    index = qBound(0, index, m_sections.size());
+	index = qBound(0, index, m_sections.size());
 
-    QTextSectionItem* item = new QTextSectionItem(nextSectionId());
-    const int sectionId = item->sectionId();
+	QTextSectionItem* item = new QTextSectionItem(nextSectionId());
+	const int sectionId = item->sectionId();
 
-    QTextCursor cursor(m_document);
-    cursor.beginEditBlock();
+	QTextCursor cursor(m_document);
+	cursor.beginEditBlock();
 
-    if (m_sections.isEmpty()) {
-        // Document is empty; there is exactly one empty block. Mark it.
-        QTextBlock block = m_document->begin();
-        assignBlockData(block, sectionId);
-        if (!text.isEmpty()) {
-            cursor.setPosition(block.position());
-            cursor.insertText(text);
-        }
-    } else if (index == m_sections.size()) {
-        // Append after the last section.
-        QTextBlock lastBlock = lastBlockOfSection(m_sections.last()->sectionId());
-        cursor.setPosition(lastBlock.position() + lastBlock.length() - 1);
-        // Insert a block separator, then the new block with text.
-        cursor.insertBlock();
-        QTextBlock newBlock = cursor.block();
-        assignBlockData(newBlock, sectionId);
-        if (!text.isEmpty()) {
-            cursor.insertText(text);
-        }
-    } else {
-        // Insert before the existing section at `index`.
-        QTextBlock targetBlock = firstBlockOfSection(m_sections.at(index)->sectionId());
-        cursor.setPosition(targetBlock.position());
-        cursor.insertBlock();
-        // cursor is now on the new block inserted before targetBlock.
-        QTextBlock newBlock = cursor.block();
-        assignBlockData(newBlock, sectionId);
-        if (!text.isEmpty()) {
-            cursor.insertText(text);
-        }
-    }
+	if (m_sections.isEmpty()) {
+		// ƒокумент пуст: единственный блок уже есть.
+		QTextBlock block = m_document->begin();
+		assignBlockData(block, sectionId);
+		cursor.setPosition(block.position());
+		cursor.insertText(text);
+	}
+	else if (index == m_sections.size()) {
+		// ¬ставка в конец: после последнего блока последней секции.
+		QTextBlock lastBlock = lastBlockOfSection(m_sections.last()->sectionId());
+		cursor.setPosition(lastBlock.position() + lastBlock.length() - 1);
+		cursor.insertBlock();                 // новый блок после lastBlock
+		QTextBlock newBlock = cursor.block();
+		assignBlockData(newBlock, sectionId);
+		cursor.insertText(text);
+	}
+	else if (index == 0) {
+		QTextBlock firstBlock = firstBlockOfSection(m_sections.first()->sectionId());
+		const int firstSectionId = m_sections.first()->sectionId();
 
-    cursor.endEditBlock();
+		// —тавим курсор в начало первого блока и вставл€ем блок.
+		cursor.setPosition(firstBlock.position());
+		cursor.insertBlock();  // теперь cursor.block() Ч новый блок,
+							   // cursor.block().next() Ч остаток firstBlock
 
-    m_sections.insert(index, item);
+		QTextBlock newBlock = cursor.block();
+		assignBlockData(newBlock, sectionId);
+		cursor.insertText(text);
 
-    emit sectionInserted(index);
-    emit sectionsChanged();
-    return item;
+		// ”бедимс€, что остаток firstBlock (следующий блок) помечен.
+		QTextBlock rest = newBlock.next();
+		if (rest.isValid()) {
+			auto* d = dynamic_cast<QTextSectionBlockData*>(rest.userData());
+			if (!d)
+				assignBlockData(rest, firstSectionId);
+		}
+
+		// ≈сли перед newBlock по€вилс€ пустой блок без sectionId Ч удалим его.
+		QTextBlock before = newBlock.previous();
+		if (before.isValid()) {
+			auto* d = dynamic_cast<QTextSectionBlockData*>(before.userData());
+			if (!d && before.text().isEmpty()) {
+				QTextCursor c(m_document);
+				c.setPosition(before.position());
+				c.setPosition(before.position() + before.length(), QTextCursor::KeepAnchor);
+				c.removeSelectedText();
+			}
+		}
+	}
+	else {
+		// ¬ставка в середину: после последнего блока секции (index - 1).
+		QTextBlock prevLast = lastBlockOfSection(m_sections.at(index - 1)->sectionId());
+		cursor.setPosition(prevLast.position() + prevLast.length() - 1);
+		cursor.insertBlock();
+		QTextBlock newBlock = cursor.block();
+		assignBlockData(newBlock, sectionId);
+		cursor.insertText(text);
+	}
+
+	cursor.endEditBlock();
+
+	m_sections.insert(index, item);
+	emit sectionInserted(index);
+	emit sectionsChanged();
+	return item;
 }
 
 void AreaManager::removeSection(int index)

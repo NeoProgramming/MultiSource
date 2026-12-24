@@ -89,6 +89,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="src\core\AreaManager.cpp" />
+    <ClCompile Include="src\widgets\BlockInspector.cpp" />
     <QtRcc Include="mainwindow.qrc" />
     <QtMoc Include="src/mainwindow.h" />
     <ClCompile Include="src/mainwindow.cpp" />
@@ -98,11 +99,13 @@
     <QtMoc Include="src\core\AreaManager.h" />
     <ClInclude Include="src\core\QTextSectionBlockData.h" />
     <ClInclude Include="src\core\QTextSectionItem.h" />
+    <QtMoc Include="src\widgets\BlockInspector.h" />
     <ClInclude Include="src\widgets\MultiSourceTextWidget.h" />
     <ClInclude Include="src\widgets\PlainMultiSourceWidget.h" />
     <ClInclude Include="src\widgets\RichMultiSourceWidget.h" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="blocks_frames.md" />
     <None Include="doc\readme.md" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

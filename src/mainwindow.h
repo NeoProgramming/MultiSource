@@ -15,6 +15,7 @@ public:
 
 private:
 	void buildUi();
+	void buildDebugMenu();
 
 	RichMultiSourceWidget* m_richWidget = nullptr;
 	PlainMultiSourceWidget* m_plainWidget = nullptr;
