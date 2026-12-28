@@ -5,6 +5,11 @@
 #include <QTextDocument>
 #include <QVector>
 #include <QPoint>
+#include <QPainter>
+#include <QPaintEvent>
+#include <QScrollBar>
+#include <QTextBlock>
+#include <QTextLayout>
 
 #include "core/AreaManager.h"
 #include "core/QTextSectionItem.h"
@@ -85,11 +90,65 @@ protected:
     void paintEvent(QPaintEvent* event) override
     {
         BaseWidget::paintEvent(event);
-        // drawAreaSeparators(event); // to be implemented later
+		drawSectionSeparators(event);
     }
 
     // Storage for area metadata. QVector keeps insertion order; lookups by
     // areaId are linear, which is fine for the expected number of areas.
     QVector<QTextSectionItem> m_areas;
 	AreaManager* m_areaManager = nullptr;
+private:
+	int blockTopInViewport(const QTextBlock& block) const
+	{
+		QTextCursor c(this->document());
+		c.setPosition(block.position());
+		return this->cursorRect(c).top();
+		/*
+		if constexpr (std::is_same_v<BaseWidget, QPlainTextEdit>) {
+			// QPlainTextEdit: геометрия блока в координатах документа,
+			// смещаем на contentOffset() (учитывает прокрутку).
+			const QRectF r = this->blockBoundingGeometry(block);
+			return qRound(r.translated(this->contentOffset()).top());
+		}
+		else {
+			// QTextEdit: используем layout документа.
+			const QRectF r = this->document()->documentLayout()->blockBoundingRect(block);
+			const QPointF offset = this->contentOffset();
+			return qRound(r.top() + offset.y());
+		}*/
+	}
+
+	void drawSectionSeparators(QPaintEvent* event)
+	{
+		if (!m_areaManager || !this->document())
+			return;
+
+		const QVector<int> blockNumbers = m_areaManager->separatorBlockNumbers();
+		if (blockNumbers.isEmpty())
+			return;
+
+		QPainter painter(this->viewport());
+		painter.setRenderHint(QPainter::Antialiasing, false);
+
+		QPen pen(QColor(160, 160, 160));
+		pen.setWidth(1);
+		painter.setPen(pen);
+
+		const int left = 0;
+		const int right = this->viewport()->width();
+
+		for (int blockNumber : blockNumbers) {
+			const QTextBlock block = this->document()->findBlockByNumber(blockNumber);
+			if (!block.isValid())
+				continue;
+
+			const int y = blockTopInViewport(block);
+
+			// Рисуем только если линия попадает в перерисовываемую область.
+			if (y < event->rect().top() - 1 || y > event->rect().bottom() + 1)
+				continue;
+
+			painter.drawLine(left, y, right, y);
+		}
+	}
 };

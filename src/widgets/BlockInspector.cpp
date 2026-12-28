@@ -60,10 +60,13 @@ QString BlockInspector::blockInfo(const QTextBlock& block) const
     if (text.length() > 40)
         text = text.left(37) + QStringLiteral("...");
 
+	// это привязка моих секций к блокам
     QString sectionPart = QStringLiteral("none");
     if (auto* data = dynamic_cast<QTextSectionBlockData*>(block.userData())) {
+		// есть информация о секции
         sectionPart = QStringLiteral("section=%1").arg(data->sectionId());
     } else if (block.userData()) {
+		// есть какая-то другая информация
         sectionPart = QStringLiteral("foreign");
     }
 

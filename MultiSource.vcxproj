@@ -106,6 +106,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="doc\blocks_frames.md" />
+    <None Include="doc\my1.md" />
     <None Include="doc\readme.md" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
