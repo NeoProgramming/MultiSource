@@ -76,7 +76,7 @@
     <None Include="doc\readme.md">
       <Filter>doc</Filter>
     </None>
-    <None Include="blocks_frames.md">
+    <None Include="doc\blocks_frames.md">
       <Filter>doc</Filter>
     </None>
   </ItemGroup>
