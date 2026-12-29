@@ -408,10 +408,7 @@ void TextSectionManager::moveSection(int fromIndex, int toIndex)
 
 	m_sections.removeAt(fromIndex);
 	removeBlocksOfSection(sectionId);
-
-	QTextCursor cursor(m_document);
-	cursor.beginEditBlock();
-
+	
 	const int insertAt = qBound(0, toIndex, m_sections.size());
 	insertSectionInternal(insertAt, item, text);
 	
