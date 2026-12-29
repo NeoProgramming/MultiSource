@@ -11,13 +11,13 @@
 template <typename BaseWidget>
 class MultiSourceTextWidget;
 
-class SectionManager : public QObject
+class TextSectionManager : public QObject
 {
     Q_OBJECT
 
 public:
-    explicit SectionManager(QObject* parent = nullptr);
-    ~SectionManager() override;
+    explicit TextSectionManager(QObject* parent = nullptr);
+    ~TextSectionManager() override;
 
     // Attach/detach a document. Manager does not own the document.
     void attach(QTextDocument* document);
@@ -76,6 +76,7 @@ private:
 	QTextBlock insertTaggedBlockAtStart(QTextCursor& cursor, int sectionId, const QString& text);
 	QTextBlock insertTaggedBlockAfterSection(QTextCursor& cursor, int prevIndex, int sectionId, const QString& text);
 	
+	void insertSectionInternal(int index, TextSectionItem* item, const QString& text);
 	void removeBlockRange(int startPos, int endPos);
 	void removeBlocksOfSection(int sectionId);
 

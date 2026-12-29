@@ -11,7 +11,7 @@
 #include <QTextBlock>
 #include <QTextLayout>
 
-#include "core/SectionManager.h"
+#include "core/TextSectionManager.h"
 #include "core/TextSectionItem.h"
 
 // Template base class that works with both QTextEdit and QPlainTextEdit.
@@ -25,7 +25,7 @@ class MultiSourceTextWidget : public BaseWidget
 public:
     explicit MultiSourceTextWidget(QWidget* parent = nullptr)
         : BaseWidget(parent)
-		, m_sectionManager(new SectionManager(this))
+		, m_sectionManager(new TextSectionManager(this))
     {
         // Hook point: document is available here for both QTextEdit and
         // QPlainTextEdit. SectionManager::attach(document()) will go here later.
@@ -63,7 +63,7 @@ public:
 	TextSectionItem* section(int index) const { return m_sectionManager->section(index); }
 	int indexOfSection(TextSectionItem* item) const { return m_sectionManager->indexOfSection(item); }
 
-	SectionManager* sectionManager() const { return m_sectionManager; }
+	TextSectionManager* sectionManager() const { return m_sectionManager; }
 
     int areaCount() const { return m_areas.size(); }
 
@@ -89,7 +89,7 @@ protected:
     // Storage for area metadata. QVector keeps insertion order; lookups by
     // areaId are linear, which is fine for the expected number of areas.
     QVector<TextSectionItem> m_areas;
-	SectionManager* m_sectionManager = nullptr;
+	TextSectionManager* m_sectionManager = nullptr;
 private:
 	int blockTopInViewport(const QTextBlock& block) const
 	{

@@ -13,7 +13,7 @@
   <PropertyGroup Label="Globals">
     <ProjectGuid>{AE01099E-87FB-4D14-9DC8-29210EBE28C8}</ProjectGuid>
     <Keyword>QtVS_v304</Keyword>
-    <WindowsTargetPlatformVersion Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'">10.0.19041.0</WindowsTargetPlatformVersion>
+    <WindowsTargetPlatformVersion Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'">10.0.17763.0</WindowsTargetPlatformVersion>
     <WindowsTargetPlatformVersion Condition="'$(Configuration)|$(Platform)' == 'Release|x64'">10.0.19041.0</WindowsTargetPlatformVersion>
     <QtMsBuild Condition="'$(QtMsBuild)'=='' OR !Exists('$(QtMsBuild)\qt.targets')">$(MSBuildProjectDirectory)\QtMsBuild</QtMsBuild>
   </PropertyGroup>
@@ -88,7 +88,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="src\core\SectionManager.cpp" />
+    <ClCompile Include="src\core\TextSectionManager.cpp" />
     <ClCompile Include="src\widgets\BlockInspector.cpp" />
     <QtRcc Include="mainwindow.qrc" />
     <QtMoc Include="src/mainwindow.h" />
@@ -96,7 +96,7 @@
     <ClCompile Include="src/main.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <QtMoc Include="src\core\SectionManager.h" />
+    <QtMoc Include="src\core\TextSectionManager.h" />
     <ClInclude Include="src\core\TextSectionBlockData.h" />
     <ClInclude Include="src\core\TextSectionItem.h" />
     <QtMoc Include="src\widgets\BlockInspector.h" />

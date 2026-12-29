@@ -11,7 +11,7 @@
 #include "widgets/RichMultiSourceWidget.h"
 #include "widgets/BlockInspector.h"
 #include <QDebug>
-#include "core/SectionManager.h"
+#include "core/TextSectionManager.h"
 #include "core/TextSectionItem.h"
 
 MainWindow::MainWindow(QWidget* parent)

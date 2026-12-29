@@ -43,7 +43,7 @@
     <ClCompile Include="src\widgets\BlockInspector.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\core\SectionManager.cpp">
+    <ClCompile Include="src\core\TextSectionManager.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -68,7 +68,7 @@
     <QtMoc Include="src\widgets\BlockInspector.h">
       <Filter>Header Files</Filter>
     </QtMoc>
-    <QtMoc Include="src\core\SectionManager.h">
+    <QtMoc Include="src\core\TextSectionManager.h">
       <Filter>Header Files</Filter>
     </QtMoc>
   </ItemGroup>
