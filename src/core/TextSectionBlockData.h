@@ -3,13 +3,13 @@
 #include <QTextBlockUserData>
 
 // Attached to every QTextBlock that belongs to an area.
-// areaId links the block back to QTextSectionItem; using an id instead of an index
+// areaId links the block back to TextSectionItem; using an id instead of an index
 // means insert/remove/swap of areas never requires rewriting block data.
 
-class QTextSectionBlockData : public QTextBlockUserData
+class TextSectionBlockData : public QTextBlockUserData
 {
 public:
-	explicit QTextSectionBlockData(int sectionId) : m_sectionId(sectionId) {}
+	explicit TextSectionBlockData(int sectionId) : m_sectionId(sectionId) {}
 
 	int sectionId() const { return m_sectionId; }
 	void setSectionId(int id) { m_sectionId = id; }

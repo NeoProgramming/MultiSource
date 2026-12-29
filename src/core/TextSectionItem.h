@@ -13,12 +13,12 @@
 #include <QVariantMap>
 
 // Public handle for a section (area) inside a multi-source text widget.
-// Owned by AreaManager; the widget returns non-owning pointers.
+// Owned by SectionManager; the widget returns non-owning pointers.
 // The sectionId is stable across insert/remove/swap, unlike positional indices.
-class QTextSectionItem
+class TextSectionItem
 {
 public:
-	explicit QTextSectionItem(int sectionId = -1,
+	explicit TextSectionItem(int sectionId = -1,
 		const QString& title = QString())
 		: m_sectionId(sectionId), m_title(title) {}
 

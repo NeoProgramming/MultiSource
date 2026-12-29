@@ -11,72 +11,65 @@
 #include <QTextBlock>
 #include <QTextLayout>
 
-#include "core/AreaManager.h"
-#include "core/QTextSectionItem.h"
+#include "core/SectionManager.h"
+#include "core/TextSectionItem.h"
 
 // Template base class that works with both QTextEdit and QPlainTextEdit.
 // Right now it only provides the skeleton: document access, area metadata
 // storage, and the paintEvent hook for future separator drawing.
 // The actual area logic (insert/remove/swap, save mapping) will be added
-// later in AreaManager, which operates purely on QTextDocument/QTextCursor.
+// later in SectionManager, which operates purely on QTextDocument/QTextCursor.
 template <typename BaseWidget>
 class MultiSourceTextWidget : public BaseWidget
 {
 public:
     explicit MultiSourceTextWidget(QWidget* parent = nullptr)
         : BaseWidget(parent)
-		, m_areaManager(new AreaManager(this))
+		, m_sectionManager(new SectionManager(this))
     {
         // Hook point: document is available here for both QTextEdit and
-        // QPlainTextEdit. AreaManager::attach(document()) will go here later.
-		m_areaManager->attach(this->document());
+        // QPlainTextEdit. SectionManager::attach(document()) will go here later.
+		m_sectionManager->attach(this->document());
     }
 
     // --- Placeholder API for future area management -----------------------
     // These are intentionally minimal stubs so the app compiles and runs.
-    // Real implementations will delegate to AreaManager.
+    // Real implementations will delegate to SectionManager.
 
-	 // --- Section API (delegates to AreaManager) ---------------------------
-	QTextSectionItem* addSection(const QString& text = QString())
+	 // --- Section API (delegates to SectionManager) ---------------------------
+	TextSectionItem* appendSection(const QString& text = QString())
 	{
-		return m_areaManager->addSection(text);
+		return m_sectionManager->appendSection(text);
 	}
 
-	QTextSectionItem* insertSection(int index, const QString& text = QString())
+	TextSectionItem* insertSection(int index, const QString& text = QString())
 	{
-		return m_areaManager->insertSection(index, text);
+		return m_sectionManager->insertSection(index, text);
 	}
 
-	QTextSectionItem* currentSection() const
+	TextSectionItem* currentSection() const
 	{
 		const QTextBlock block = this->textCursor().block();
-		return m_areaManager->sectionById(m_areaManager->sectionIdForBlock(block));
+		const int id = m_sectionManager->sectionIdForBlock(block);
+		return m_sectionManager->sectionById(id);
 	}
 
-	void removeSection(int index) { m_areaManager->removeSection(index); }
-	void removeSection(QTextSectionItem* item) { m_areaManager->removeSection(item); }
-	void swapSections(int indexA, int indexB) { m_areaManager->swapSections(indexA, indexB); }
-	void moveSection(int fromIndex, int toIndex) { m_areaManager->moveSection(fromIndex, toIndex); }
-	void clearSections() { m_areaManager->clearSections(); }
+	void removeSection(int index) { m_sectionManager->removeSection(index); }
+	void removeSection(TextSectionItem* item) { m_sectionManager->removeSection(item); }
+	void moveSection(int fromIndex, int toIndex) { m_sectionManager->moveSection(fromIndex, toIndex); }
+	void clearSections() { m_sectionManager->clearSections(); }
 
-	int sectionCount() const { return m_areaManager->sectionCount(); }
-	QTextSectionItem* section(int index) const { return m_areaManager->section(index); }
-	int indexOfSection(QTextSectionItem* item) const { return m_areaManager->indexOfSection(item); }
-	
-	QTextSectionItem* sectionAt(const QPoint& pos) const
-	{
-		// Widget-specific: map viewport pos -> document block -> section.
-		// Implemented per BaseWidget in the .cpp or via if constexpr later.
-		return nullptr; // placeholder until drawing/cursor mapping is wired
-	}
+	int sectionCount() const { return m_sectionManager->sectionCount(); }
+	TextSectionItem* section(int index) const { return m_sectionManager->section(index); }
+	int indexOfSection(TextSectionItem* item) const { return m_sectionManager->indexOfSection(item); }
 
-	AreaManager* areaManager() const { return m_areaManager; }
+	SectionManager* sectionManager() const { return m_sectionManager; }
 
     int areaCount() const { return m_areas.size(); }
 
-    const QTextSectionItem* areaMeta(int areaId) const
+    const TextSectionItem* areaMeta(int areaId) const
     {
-        for (const QTextSectionItem& m : m_areas) {
+        for (const TextSectionItem& m : m_areas) {
             if (m.areaId == areaId)
                 return &m;
         }
@@ -95,8 +88,8 @@ protected:
 
     // Storage for area metadata. QVector keeps insertion order; lookups by
     // areaId are linear, which is fine for the expected number of areas.
-    QVector<QTextSectionItem> m_areas;
-	AreaManager* m_areaManager = nullptr;
+    QVector<TextSectionItem> m_areas;
+	SectionManager* m_sectionManager = nullptr;
 private:
 	int blockTopInViewport(const QTextBlock& block) const
 	{
@@ -120,10 +113,10 @@ private:
 
 	void drawSectionSeparators(QPaintEvent* event)
 	{
-		if (!m_areaManager || !this->document())
+		if (!m_sectionManager || !this->document())
 			return;
 
-		const QVector<int> blockNumbers = m_areaManager->separatorBlockNumbers();
+		const QVector<int> blockNumbers = m_sectionManager->separatorBlockNumbers();
 		if (blockNumbers.isEmpty())
 			return;
 

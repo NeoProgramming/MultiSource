@@ -40,10 +40,10 @@
     <ClCompile Include="src/main.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\core\AreaManager.cpp">
+    <ClCompile Include="src\widgets\BlockInspector.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\widgets\BlockInspector.cpp">
+    <ClCompile Include="src\core\SectionManager.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -57,18 +57,18 @@
     <ClInclude Include="src\widgets\RichMultiSourceWidget.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\core\QTextSectionItem.h">
+    <ClInclude Include="src\core\TextSectionItem.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\core\QTextSectionBlockData.h">
+    <ClInclude Include="src\core\TextSectionBlockData.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <QtMoc Include="src\core\AreaManager.h">
+    <QtMoc Include="src\widgets\BlockInspector.h">
       <Filter>Header Files</Filter>
     </QtMoc>
-    <QtMoc Include="src\widgets\BlockInspector.h">
+    <QtMoc Include="src\core\SectionManager.h">
       <Filter>Header Files</Filter>
     </QtMoc>
   </ItemGroup>
@@ -80,6 +80,9 @@
       <Filter>doc</Filter>
     </None>
     <None Include="doc\my1.md">
+      <Filter>doc</Filter>
+    </None>
+    <None Include="doc\arch1.md">
       <Filter>doc</Filter>
     </None>
   </ItemGroup>

@@ -11,8 +11,8 @@
 #include "widgets/RichMultiSourceWidget.h"
 #include "widgets/BlockInspector.h"
 #include <QDebug>
-#include "core/AreaManager.h"
-#include "core/QTextSectionItem.h"
+#include "core/SectionManager.h"
+#include "core/TextSectionItem.h"
 
 MainWindow::MainWindow(QWidget* parent)
 	: QMainWindow(parent)
@@ -73,13 +73,21 @@ void MainWindow::buildDebugMenu()
 	QMenu* debugMenu = menuBar()->addMenu(QStringLiteral("&Debug"));
 
 	// --- Insert sections ---------------------------------------------------
-	debugMenu->addAction(QStringLiteral("Add section to rich widget"), this, [this]() {
-		m_richWidget->addSection(QStringLiteral("new section"));
+	debugMenu->addAction(QStringLiteral("Append section to rich widget"), this, [this]() {
+		m_richWidget->appendSection(QStringLiteral("appended section"));
+		m_richWidget->viewport()->update();
+	});
+	debugMenu->addAction(QStringLiteral("Preend section to rich widget"), this, [this]() {
+		m_richWidget->insertSection(0, QStringLiteral("prepended section"));
 		m_richWidget->viewport()->update();
 	});
 
-	debugMenu->addAction(QStringLiteral("Add section to plain widget"), this, [this]() {
-		m_plainWidget->addSection(QStringLiteral("new section"));
+	debugMenu->addAction(QStringLiteral("Append section to plain widget"), this, [this]() {
+		m_plainWidget->appendSection(QStringLiteral("appended section"));
+		m_plainWidget->viewport()->update();
+	});
+	debugMenu->addAction(QStringLiteral("Preend section to plain widget"), this, [this]() {
+		m_plainWidget->insertSection(0, QStringLiteral("prenended section"));
 		m_plainWidget->viewport()->update();
 	});
 
@@ -98,19 +106,13 @@ void MainWindow::buildDebugMenu()
 	});
 
 	debugMenu->addAction(QStringLiteral("Remove current section (rich)"), this, [this]() {
-		QTextSectionItem* item = m_richWidget->currentSection();
+		TextSectionItem* item = m_richWidget->currentSection();
 		if (item)
 			m_richWidget->removeSection(item);
 		m_richWidget->viewport()->update();
 	});
 
-	// --- Move / swap -------------------------------------------------------
-	debugMenu->addAction(QStringLiteral("Swap first and last section (rich)"), this, [this]() {
-		const int n = m_richWidget->sectionCount();
-		if (n >= 2)
-			m_richWidget->swapSections(0, n - 1);
-		m_richWidget->viewport()->update();
-	});
+	// --- Move  -------------------------------------------------------
 
 	debugMenu->addAction(QStringLiteral("Move current section up (rich)"), this, [this]() {
 		const int idx = m_richWidget->indexOfSection(m_richWidget->currentSection());
@@ -130,23 +132,23 @@ void MainWindow::buildDebugMenu()
 	debugMenu->addAction(QStringLiteral("Dump rich structure"), this, [this]() {
 		qDebug() << "Rich widget:" << m_richWidget->sectionCount() << "sections";
 		for (int i = 0; i < m_richWidget->sectionCount(); ++i) {
-			QTextSectionItem* s = m_richWidget->section(i);
+			TextSectionItem* s = m_richWidget->section(i);
 			qDebug() << "  [" << i << "] id=" << s->sectionId()
-				<< " text=" << m_richWidget->areaManager()->sectionText(i);
+				<< " text=" << m_richWidget->sectionManager()->sectionText(i);
 		}
 		qDebug() << "  separators at block numbers:"
-			<< m_richWidget->areaManager()->separatorBlockNumbers();
+			<< m_richWidget->sectionManager()->separatorBlockNumbers();
 	});
 
 	debugMenu->addAction(QStringLiteral("Dump plain structure"), this, [this]() {
 		qDebug() << "Plain widget:" << m_plainWidget->sectionCount() << "sections";
 		for (int i = 0; i < m_plainWidget->sectionCount(); ++i) {
-			QTextSectionItem* s = m_plainWidget->section(i);
+			TextSectionItem* s = m_plainWidget->section(i);
 			qDebug() << "  [" << i << "] id=" << s->sectionId()
-				<< " text=" << m_plainWidget->areaManager()->sectionText(i);
+				<< " text=" << m_plainWidget->sectionManager()->sectionText(i);
 		}
 		qDebug() << "  separators at block numbers:"
-			<< m_plainWidget->areaManager()->separatorBlockNumbers();
+			<< m_plainWidget->sectionManager()->separatorBlockNumbers();
 	});
 
 	// --- Clear -------------------------------------------------------------

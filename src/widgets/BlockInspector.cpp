@@ -6,7 +6,7 @@
 #include <QVBoxLayout>
 #include <QDebug>
 
-#include "../core/QTextSectionBlockData.h"
+#include "../core/TextSectionBlockData.h"
 
 BlockInspector::BlockInspector(QWidget* parent)
     : QWidget(parent)
@@ -62,7 +62,7 @@ QString BlockInspector::blockInfo(const QTextBlock& block) const
 
 	// это привязка моих секций к блокам
     QString sectionPart = QStringLiteral("none");
-    if (auto* data = dynamic_cast<QTextSectionBlockData*>(block.userData())) {
+    if (auto* data = dynamic_cast<TextSectionBlockData*>(block.userData())) {
 		// есть информация о секции
         sectionPart = QStringLiteral("section=%1").arg(data->sectionId());
     } else if (block.userData()) {
@@ -96,8 +96,8 @@ void BlockInspector::onItemClicked(int row)
 	qDebug() << "  blockFormat properties:" << block.blockFormat().properties();
 	qDebug() << "  charFormat properties:" << block.charFormat().properties();
 
-    if (auto* data = dynamic_cast<QTextSectionBlockData*>(block.userData())) {
-        qDebug() << "  userData: QTextSectionBlockData sectionId ="
+    if (auto* data = dynamic_cast<TextSectionBlockData*>(block.userData())) {
+        qDebug() << "  userData: TextSectionBlockData sectionId ="
                  << data->sectionId();
     } else if (block.userData()) {
         qDebug() << "  userData: foreign QTextBlockUserData* =" << block.userData();
