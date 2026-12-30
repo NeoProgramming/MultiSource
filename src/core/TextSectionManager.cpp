@@ -181,12 +181,14 @@ QTextBlock TextSectionManager::insertTaggedBlockAfterSection(QTextCursor& cursor
 	return block;
 }
 
-void TextSectionManager::removeBlocksOfSection(int sectionId)
+TextSectionItem* TextSectionManager::removeSectionInternal(int index)
 {
+	TextSectionItem* item = m_sections.at(index);
+	const int sectionId = item->sectionId();
 	QTextBlock first = firstBlockOfSection(sectionId);
 	QTextBlock last = lastBlockOfSection(sectionId);
 	if (!first.isValid() || !last.isValid())
-		return;
+		return nullptr;
 
 	QTextBlock prev = first.previous();
 	QTextBlock next = last.next();
@@ -216,18 +218,26 @@ void TextSectionManager::removeBlocksOfSection(int sectionId)
 		endPos = last.position() + last.length() - 1;
 	}
 	else {
-		return;
+		// Single section: clear the document, keep the section itself.
+		startPos = 0;
+		endPos = last.position() + last.length() - 1;
 	}
 
-	if (endPos <= startPos)
-		return;
+	if (endPos > startPos) {
+		QTextCursor cursor(m_document);
+		cursor.beginEditBlock();
+		cursor.setPosition(startPos);
+		cursor.setPosition(endPos, QTextCursor::KeepAnchor);
+		cursor.removeSelectedText();
+		cursor.endEditBlock();
+	}
 
-	QTextCursor cursor(m_document);
-	cursor.beginEditBlock();
-	cursor.setPosition(startPos);
-	cursor.setPosition(endPos, QTextCursor::KeepAnchor);
-	cursor.removeSelectedText();
-	cursor.endEditBlock();
+	// Single section stays in m_sections; only clear its text.
+	if (!next.isValid() && !prev.isValid())
+		return nullptr;
+
+	m_sections.removeAt(index);
+	return item;
 }
 
 void TextSectionManager::insertSectionInternal(int index, TextSectionItem* item, const QString& text)
@@ -362,23 +372,8 @@ void TextSectionManager::removeSection(int index)
 
 	OperationGuard guard(m_inOperation);
 
-    TextSectionItem* item = m_sections.at(index);
-    const int sectionId = item->sectionId();
-
-	if (m_sections.size() == 1) {
-		// Last remaining section: clear text, keep a valid document.
-		QTextCursor cursor(m_document);
-		cursor.beginEditBlock();
-		cursor.select(QTextCursor::Document);
-		cursor.removeSelectedText();
-		cursor.endEditBlock();
-	}
-	else {
-		removeBlocksOfSection(sectionId);
-	}
-
-	m_sections.removeAt(index);
-	delete item;
+    TextSectionItem* item = removeSectionInternal(index);
+	delete item; // delete nullptr is safe
 	
 	emit sectionRemoved(index);
 	emit sectionsChanged();
@@ -405,11 +400,9 @@ void TextSectionManager::moveSection(int fromIndex, int toIndex)
 	OperationGuard guard(m_inOperation);
 
 	const QString text = sectionText(fromIndex);
-	TextSectionItem* item = m_sections.at(fromIndex);
-	const int sectionId = item->sectionId();
-
-	m_sections.removeAt(fromIndex);
-	removeBlocksOfSection(sectionId);
+	TextSectionItem* item = removeSectionInternal(fromIndex);
+	if (!item)
+		return; // single section cannot be moved (fromIndex == toIndex already)
 	
 	const int insertAt = qBound(0, toIndex, m_sections.size());
 	insertSectionInternal(insertAt, item, text);

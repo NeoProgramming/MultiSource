@@ -77,7 +77,7 @@ private:
 	QTextBlock insertTaggedBlockAfterSection(QTextCursor& cursor, int prevIndex, int sectionId, const QString& text);
 	
 	void insertSectionInternal(int index, TextSectionItem* item, const QString& text);
-	void removeBlocksOfSection(int sectionId);
+	TextSectionItem* removeSectionInternal(int index);
 
 	// Block lookup	
 	QTextBlock firstBlockOfSection(int sectionId) const;

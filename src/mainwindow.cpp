@@ -97,6 +97,11 @@ void MainWindow::buildDebugMenu()
 			m_richWidget->insertSection(0, QStringLiteral("inserted %1").arg(i + 1));
 		m_richWidget->viewport()->update();
 	});
+	debugMenu->addAction(QStringLiteral("Insert 3 sections at top of plain widget"), this, [this]() {
+		for (int i = 0; i < 3; ++i)
+			m_plainWidget->insertSection(0, QStringLiteral("inserted %1").arg(i + 1));
+		m_plainWidget->viewport()->update();
+	});
 
 	// --- Remove sections ---------------------------------------------------
 	debugMenu->addAction(QStringLiteral("Remove last section (rich)"), this, [this]() {
@@ -105,12 +110,24 @@ void MainWindow::buildDebugMenu()
 			m_richWidget->removeSection(n - 1);
 		m_richWidget->viewport()->update();
 	});
+	debugMenu->addAction(QStringLiteral("Remove last section (plain)"), this, [this]() {
+		const int n = m_plainWidget->sectionCount();
+		if (n > 0)
+			m_plainWidget->removeSection(n - 1);
+		m_plainWidget->viewport()->update();
+	});
 
 	debugMenu->addAction(QStringLiteral("Remove current section (rich)"), this, [this]() {
 		TextSectionItem* item = m_richWidget->currentSection();
 		if (item)
 			m_richWidget->removeSection(item);
 		m_richWidget->viewport()->update();
+	});
+	debugMenu->addAction(QStringLiteral("Remove current section (plain)"), this, [this]() {
+		TextSectionItem* item = m_plainWidget->currentSection();
+		if (item)
+			m_plainWidget->removeSection(item);
+		m_plainWidget->viewport()->update();
 	});
 
 	// --- Move  -------------------------------------------------------
@@ -121,12 +138,24 @@ void MainWindow::buildDebugMenu()
 			m_richWidget->moveSection(idx, idx - 1);
 		m_richWidget->viewport()->update();
 	});
+	debugMenu->addAction(QStringLiteral("Move current section up (plain)"), this, [this]() {
+		const int idx = m_plainWidget->indexOfSection(m_plainWidget->currentSection());
+		if (idx > 0)
+			m_plainWidget->moveSection(idx, idx - 1);
+		m_plainWidget->viewport()->update();
+	});
 
 	debugMenu->addAction(QStringLiteral("Move current section down (rich)"), this, [this]() {
 		const int idx = m_richWidget->indexOfSection(m_richWidget->currentSection());
 		if (idx >= 0 && idx + 1 < m_richWidget->sectionCount())
 			m_richWidget->moveSection(idx, idx + 1);
 		m_richWidget->viewport()->update();
+	});
+	debugMenu->addAction(QStringLiteral("Move current section down (plain)"), this, [this]() {
+		const int idx = m_plainWidget->indexOfSection(m_plainWidget->currentSection());
+		if (idx >= 0 && idx + 1 < m_plainWidget->sectionCount())
+			m_plainWidget->moveSection(idx, idx + 1);
+		m_plainWidget->viewport()->update();
 	});
 
 	// --- Dump structure ----------------------------------------------------
