@@ -71,13 +71,14 @@ void MainWindow::buildUi()
 void MainWindow::buildDebugMenu()
 {
 	QMenu* debugMenu = menuBar()->addMenu(QStringLiteral("&Debug"));
+	
 
 	// --- Insert sections ---------------------------------------------------
 	debugMenu->addAction(QStringLiteral("Append section to rich widget"), this, [this]() {
 		m_richWidget->appendSection(QStringLiteral("appended section"));
 		m_richWidget->viewport()->update();
 	});
-	debugMenu->addAction(QStringLiteral("Preend section to rich widget"), this, [this]() {
+	debugMenu->addAction(QStringLiteral("Prepend section to rich widget"), this, [this]() {
 		m_richWidget->insertSection(0, QStringLiteral("prepended section"));
 		m_richWidget->viewport()->update();
 	});
@@ -86,7 +87,7 @@ void MainWindow::buildDebugMenu()
 		m_plainWidget->appendSection(QStringLiteral("appended section"));
 		m_plainWidget->viewport()->update();
 	});
-	debugMenu->addAction(QStringLiteral("Preend section to plain widget"), this, [this]() {
+	debugMenu->addAction(QStringLiteral("Prepend section to plain widget"), this, [this]() {
 		m_plainWidget->insertSection(0, QStringLiteral("prenended section"));
 		m_plainWidget->viewport()->update();
 	});

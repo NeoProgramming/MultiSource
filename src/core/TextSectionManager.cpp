@@ -181,50 +181,52 @@ QTextBlock TextSectionManager::insertTaggedBlockAfterSection(QTextCursor& cursor
 	return block;
 }
 
-
-void TextSectionManager::removeBlockRange(int startPos, int endPos)
-{
-	if (!m_document || endPos <= startPos)
-		return;
-
-	QTextCursor cursor(m_document);
-	cursor.setPosition(startPos);
-	cursor.setPosition(endPos, QTextCursor::KeepAnchor);
-	cursor.removeSelectedText();
-}
-
 void TextSectionManager::removeBlocksOfSection(int sectionId)
 {
-	QVector<QTextBlock> blocks;
-	QTextBlock block = m_document->begin();
-	while (block.isValid()) {
-		auto* data = dynamic_cast<TextSectionBlockData*>(block.userData());
-		if (data && data->sectionId() == sectionId)
-			blocks.append(block);
-		block = block.next();
-	}
-	if (blocks.isEmpty())
+	QTextBlock first = firstBlockOfSection(sectionId);
+	QTextBlock last = lastBlockOfSection(sectionId);
+	if (!first.isValid() || !last.isValid())
 		return;
 
-	QTextBlock first = blocks.first();
-	QTextBlock last = blocks.last();
-
-	int startPos = first.position();
-	int endPos = last.position() + last.length() - 1;
-
-	// Eat the separator that follows, if any; otherwise the one before.
+	QTextBlock prev = first.previous();
 	QTextBlock next = last.next();
-	if (next.isValid())
+
+	int startPos = 0;
+	int endPos = 0;
+
+	if (next.isValid()) {
+		// Не последняя секция: удаляем от начала first до начала next.
+		// Выживает блок на позиции first.position(), в него вливается next.
+		const int nextSectionId = sectionIdForBlock(next);
+		assignBlockData(first, nextSectionId);
+		assignBlockData(last, nextSectionId);
+
+		startPos = first.position();
 		endPos = next.position();
-	else {
-		QTextBlock prev = first.previous();
-		if (prev.isValid())
-			startPos = prev.position() + prev.length() - 1;
 	}
+	else if (prev.isValid()) {
+		// Последняя секция: удаляем от конца prev до самого конца документа.
+		// Выживает блок на позиции prev.position().
+		const int prevSectionId = sectionIdForBlock(prev);
+		assignBlockData(prev, prevSectionId);
+		assignBlockData(first, prevSectionId);
+		assignBlockData(last, prevSectionId);
+
+		startPos = prev.position() + prev.length() - 1;
+		endPos = last.position() + last.length() - 1;
+	}
+	else {
+		return;
+	}
+
+	if (endPos <= startPos)
+		return;
 
 	QTextCursor cursor(m_document);
 	cursor.beginEditBlock();
-	removeBlockRange(startPos, endPos);
+	cursor.setPosition(startPos);
+	cursor.setPosition(endPos, QTextCursor::KeepAnchor);
+	cursor.removeSelectedText();
 	cursor.endEditBlock();
 }
 
@@ -545,6 +547,5 @@ QVector<int> TextSectionManager::separatorBlockNumbers() const
     }
     return result;
 }
-
 
 
